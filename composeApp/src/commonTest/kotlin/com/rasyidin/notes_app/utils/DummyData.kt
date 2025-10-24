@@ -1,5 +1,7 @@
 package com.rasyidin.notes_app.utils
 
+import com.rasyidin.notes_app.data.local.entities.NoteEntity
+import com.rasyidin.notes_app.data.local.mapper.toEntityForUpdate
 import com.rasyidin.notes_app.domain.model.Note
 
 object DummyData {
@@ -60,5 +62,13 @@ object DummyData {
             )
         }
         return favoriteNotes
+    }
+
+    fun getNotesEntity(): List<NoteEntity> {
+        return getNotes().map { it.toEntityForUpdate() }
+    }
+
+    fun getFavoriteNotesEntity(): List<NoteEntity> {
+        return getFavoriteNotes().map { it.toEntityForUpdate() }
     }
 }

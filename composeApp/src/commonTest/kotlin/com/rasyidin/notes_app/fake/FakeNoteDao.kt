@@ -8,13 +8,15 @@ class FakeNoteDao : NoteDao {
 
     private val notes: MutableStateFlow<List<NoteEntity>> = MutableStateFlow(emptyList())
     private var currentId: Int = -1
+    private var throwError: Boolean = false
 
     override fun getNotes(query: String): Flow<List<NoteEntity>> {
-        if (query.isBlank()) return notes.asStateFlow()
+        if (query.isBlank() || query == "%" || query == "%%") return notes.asStateFlow()
+        val realQuery = query.removeSurrounding("%")
         return notes.map { noteEntities ->
             noteEntities.filter { noteEntity ->
-                noteEntity.title.contains(query, ignoreCase = true) ||
-                noteEntity.content.contains(query, ignoreCase = true)
+                noteEntity.title.contains(realQuery, ignoreCase = true) ||
+                noteEntity.content.contains(realQuery, ignoreCase = true)
             }
         }
     }
@@ -26,10 +28,12 @@ class FakeNoteDao : NoteDao {
     }
 
     override suspend fun upsert(noteEntity: NoteEntity): Long {
+        if (throwError) throw Exception("Custom Exception")
         val isInsertNote = noteEntity.id == null
         val updatedNote = if (isInsertNote) {
+            currentId += 1
             noteEntity.copy(
-                id = currentId++
+                id = currentId
             )
         } else noteEntity
         notes.update { currentNotes ->
@@ -49,6 +53,7 @@ class FakeNoteDao : NoteDao {
     }
 
     override suspend fun delete(id: Int) {
+        if (throwError) throw Exception("Custom Exception")
         notes.update { currentNotes ->
             currentNotes.filterNot { noteEntity ->
                 noteEntity.id == id
@@ -60,16 +65,18 @@ class FakeNoteDao : NoteDao {
         val favoriteNotes = notes.map { fullNotes ->
             fullNotes.filter { it.isFavorite == 1 }
         }
-        if (query.isBlank()) return favoriteNotes
+        if (query.isBlank() || query == "%" || query == "%%") return notes.asStateFlow()
+        val realQuery = query.removeSurrounding("%")
         return favoriteNotes.map { noteEntities ->
             noteEntities.filter { noteEntity ->
-                noteEntity.title.contains(query) ||
-                noteEntity.content.contains(query)
+                noteEntity.title.contains(realQuery, ignoreCase = true) ||
+                noteEntity.content.contains(realQuery, ignoreCase = true)
             }
         }
     }
 
     override suspend fun addFavorite(id: Int, updatedAt: Long) {
+        if (throwError) throw Exception("Custom Exception")
         val noteEntity = getNote(id)
         val updatedNote = noteEntity.copy(
             updatedAt = updatedAt,
@@ -85,6 +92,7 @@ class FakeNoteDao : NoteDao {
     }
 
     override suspend fun unfavorite(id: Int, updatedAt: Long) {
+        if (throwError) throw Exception("Custom Exception")
         val noteEntity = getNote(id)
         val updatedNote = noteEntity.copy(
             updatedAt = updatedAt,
@@ -99,4 +107,17 @@ class FakeNoteDao : NoteDao {
         }
     }
 
+    fun throwError() {
+        throwError = true
+    }
+
+    fun initializeData(data: List<NoteEntity>) {
+        notes.update { currentList ->
+            currentList + data
+        }
+    }
+
+    fun clearData() {
+        notes.update { emptyList() }
+    }
 }
