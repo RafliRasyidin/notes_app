@@ -1,5 +1,6 @@
 package com.rasyidin.notes_app.presentations.screens.notes
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -118,63 +119,68 @@ private fun NotesScreenContent(
             color = NyatetColor.greyColor100
         )
         Spacer(Modifier.height(16.dp))
-        if (state.notes.isEmpty()) {
-            EmptyStateComponent(
-                title = "Your Notes Will Appear Here",
-                description = "Get started by creating a new note to capture your thoughts",
-                image = Res.drawable.img_empty_state,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                items(state.notes, key = { it.id ?: 0 }) { note ->
-                    val newNote by rememberUpdatedState(note)
-                    val swipeToActionState = rememberSwipeToDismissBoxState(
-                        confirmValueChange = {
-                            if (it == SwipeToDismissBoxValue.StartToEnd) swipeToFavorite(newNote)
-                            if (it == SwipeToDismissBoxValue.EndToStart) swipeToDelete(newNote)
-                            it != SwipeToDismissBoxValue.StartToEnd
-                        }
+        AnimatedContent(state.notes) { notes ->
+            when {
+                notes.isEmpty() -> {
+                    EmptyStateComponent(
+                        title = "Your Notes Will Appear Here",
+                        description = "Get started by creating a new note to capture your thoughts",
+                        image = Res.drawable.img_empty_state,
+                        modifier = Modifier.fillMaxSize()
                     )
-                    SwipeToDismissBox(
-                        state = swipeToActionState,
-                        modifier = Modifier.fillMaxSize(),
-                        backgroundContent = {
-                            when (swipeToActionState.dismissDirection) {
-                                SwipeToDismissBoxValue.StartToEnd -> {
-                                    IconButtonSwipeToActionComponent(
-                                        alignment = Alignment.CenterStart,
-                                        icon = if (note.isFavorite) {
-                                            vectorResource(Res.drawable.ic_star_filled)
-                                        } else {
-                                            vectorResource(Res.drawable.ic_star_outlined)
-                                        },
-                                        tintIcon = NyatetColor.mainColor100
-                                    )
-                                }
-                                SwipeToDismissBoxValue.EndToStart -> {
-                                    IconButtonSwipeToActionComponent(
-                                        alignment = Alignment.CenterEnd,
-                                        icon = vectorResource(Res.drawable.ic_trash),
-                                        tintIcon = NyatetColor.redColor
-                                    )
-                                }
-                                SwipeToDismissBoxValue.Settled -> Unit
-                            }
-                        },
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(20.dp)
                     ) {
-                        CardNote(
-                            identifier = newNote.id.toString(),
-                            title = newNote.title,
-                            content = newNote.content,
-                            banner = newNote.banner.orEmpty(),
-                            onClick = onNoteClick,
-                            modifier = Modifier.animateItem(),
-                            isFavorite = newNote.isFavorite
-                        )
+                        items(state.notes, key = { it.id ?: 0 }) { note ->
+                            val newNote by rememberUpdatedState(note)
+                            val swipeToActionState = rememberSwipeToDismissBoxState(
+                                confirmValueChange = {
+                                    if (it == SwipeToDismissBoxValue.StartToEnd) swipeToFavorite(newNote)
+                                    if (it == SwipeToDismissBoxValue.EndToStart) swipeToDelete(newNote)
+                                    it != SwipeToDismissBoxValue.StartToEnd
+                                }
+                            )
+                            SwipeToDismissBox(
+                                state = swipeToActionState,
+                                modifier = Modifier.fillMaxSize(),
+                                backgroundContent = {
+                                    when (swipeToActionState.dismissDirection) {
+                                        SwipeToDismissBoxValue.StartToEnd -> {
+                                            IconButtonSwipeToActionComponent(
+                                                alignment = Alignment.CenterStart,
+                                                icon = if (note.isFavorite) {
+                                                    vectorResource(Res.drawable.ic_star_filled)
+                                                } else {
+                                                    vectorResource(Res.drawable.ic_star_outlined)
+                                                },
+                                                tintIcon = NyatetColor.mainColor100
+                                            )
+                                        }
+                                        SwipeToDismissBoxValue.EndToStart -> {
+                                            IconButtonSwipeToActionComponent(
+                                                alignment = Alignment.CenterEnd,
+                                                icon = vectorResource(Res.drawable.ic_trash),
+                                                tintIcon = NyatetColor.redColor
+                                            )
+                                        }
+                                        SwipeToDismissBoxValue.Settled -> Unit
+                                    }
+                                },
+                            ) {
+                                CardNote(
+                                    identifier = newNote.id.toString(),
+                                    title = newNote.title,
+                                    content = newNote.content,
+                                    banner = newNote.banner.orEmpty(),
+                                    onClick = onNoteClick,
+                                    modifier = Modifier.animateItem(),
+                                    isFavorite = newNote.isFavorite
+                                )
+                            }
+                        }
                     }
                 }
             }
