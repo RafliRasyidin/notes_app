@@ -1,6 +1,7 @@
 package com.rasyidin.notes_app.di
 
 import com.rasyidin.notes_app.presentations.screens.detail_note.DetailNoteViewModel
+import com.rasyidin.notes_app.presentations.screens.explore.ExploreViewModel
 import com.rasyidin.notes_app.presentations.screens.favorite.FavoriteViewModel
 import com.rasyidin.notes_app.presentations.screens.home.HomeViewModel
 import com.rasyidin.notes_app.presentations.screens.notes.NotesViewModel
@@ -13,4 +14,5 @@ val viewModelModule = module {
     viewModelOf(::HomeViewModel)
     viewModelOf(::DetailNoteViewModel)
     viewModelOf(::FavoriteViewModel)
+    viewModelOf(::ExploreViewModel)
 }
